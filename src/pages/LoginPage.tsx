@@ -167,7 +167,7 @@ export function LoginPage() {
           <div className="pt-3 border-t border-slate-800 space-y-2">
             <button
               type="button"
-              onClick={() => signInDemo()}
+              onClick={() => void signInDemo()}
               className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition cursor-pointer"
             >
               Misafir Analist Olarak Hemen Başla

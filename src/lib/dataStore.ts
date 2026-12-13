@@ -186,7 +186,7 @@ export function saveDemoUser(user: UserProfile | null): void {
 }
 
 export async function fetchSubmissions(userId: string): Promise<SubmissionRecord[]> {
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured && supabase && userId !== 'demo-user-1') {
     const { data, error } = await supabase
       .from('case_submissions')
       .select('*')
@@ -212,7 +212,7 @@ export async function submitCaseAnswer(params: {
 }): Promise<VerifyResult> {
   const { user, caseId, answer, hintsUsed } = params;
 
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured && supabase && user.id !== 'demo-user-1') {
     const { data, error } = await supabase.rpc('verify_case_answer', {
       p_case_id: caseId,
       p_answer: answer,
@@ -305,7 +305,7 @@ export async function fetchLeaderboard(currentUser: UserProfile | null): Promise
 }
 
 export async function fetchExifLogs(userId: string): Promise<ExifLabRecord[]> {
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured && supabase && userId !== 'demo-user-1') {
     const { data, error } = await supabase
       .from('exif_lab_logs')
       .select('*')
@@ -327,7 +327,7 @@ export async function createExifLog(
   userId: string,
   payload: Omit<ExifLabRecord, 'id' | 'created_at'>,
 ): Promise<ExifLabRecord> {
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured && supabase && userId !== 'demo-user-1') {
     const { data, error } = await supabase
       .from('exif_lab_logs')
       .insert({ ...payload, user_id: userId })

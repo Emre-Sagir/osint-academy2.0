@@ -9,7 +9,7 @@ interface AuthContextValue {
   isDemoMode: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, username: string) => Promise<string | null>;
-  signInDemo: (username?: string) => void;
+  signInDemo: (username?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   applyLocalProfileUpdate: (patch: Partial<UserProfile>) => void;
@@ -141,7 +141,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return null;
   };
 
-  const signInDemo = (username = 'analist_misafir') => {
+  const signInDemo = async (username = 'analist_misafir') => {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.auth.signInAnonymously({
+          options: { data: { username, full_name: 'Misafir Analist' } },
+        });
+        if (!error && data.user) {
+          await loadSupabaseProfile(data.user.id, 'misafir@osintakademi.local');
+          return;
+        }
+      } catch {
+        // Anonim giriş Supabase panelinde kapalıysa yerel misafir oturumuna düşer
+      }
+    }
+
     const existing = getDemoUser();
     const demo: UserProfile = existing ?? {
       id: 'demo-user-1',
