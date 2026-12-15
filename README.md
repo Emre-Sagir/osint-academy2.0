@@ -1,75 +1,162 @@
 # OSINT Akademi — İnteraktif Açık Kaynak İstihbarat Eğitim Platformu
 
-> **Canlı Uygulama:** https://emre-sagir.github.io/osint-academy2.0/
+## 1. Proje Özeti
 
-**OSINT Akademi**, siber güvenlik öğrencileri, gazeteciler ve bilgi güvenliği meraklılarının **Açık Kaynak İstihbarat (OSINT)** tekniklerini yasal risk ve sunucu maliyeti olmadan, etkileşimli vakalar ve kurumsal müfredat modülleri üzerinden uygulamalı öğrendiği dinamik bir web platformudur.
+**OSINT Akademi**, siber güvenlik öğrencileri, araştırmacı gazeteciler ve bilgi güvenliği meraklılarının **Açık Kaynak İstihbarat (OSINT)** disiplinlerini yasal/etik risk ve sunucu maliyeti olmadan, etkileşimli vakalar ve kurumsal müfredat modülleri üzerinden uygulamalı öğrendiği dinamik bir web uygulamasıdır.
 
----
+- **Canlı Web Sitesi:** https://emre-sagir.github.io/osint-academy2.0/
+- **Kaynak Kod Deposu:** https://github.com/Emre-Sagir/osint-academy2.0
 
-## 1. Problem, Amaç ve Farklılaşma
-
-- **Çözdüğü Problem:** Geleneksel OSINT araçları (Sherlock, theHarvester, ExifTool vb.) komut satırı tabanlı olduğu için yeni başlayanlara karmaşıktır; canlı hedeflere sorgu atmak ise KVKK/TCK açısından hukuki risk ve API kota sorunları doğurur.
-- **Çözümümüz:** Canlı hedefleri tarayan değil; **eğiten, güvenli tarayıcı-içi analiz yaptıran ve oyunlaştıran** bir akademi kurduk.
-- **Benzerlerinden Farkı:**
-  1. Klasik test siteleri yerine her vaka için özel etkileşimli analiz araçları (sokak ipucu işaretçileri, simüle Google Dork motoru, ADS-B uçuş radarı, Git commit diff inceleyici, Hex/ROT13/Base64 çözücü) sunar.
-  2. Doğrudan cevabı vermek yerine öğrenciyi yönlendiren **Sokrates Usulü AI OSINT Mentor** içerir.
-  3. **Eğitim Kütüphanesi** bölümünde ODNI/CIA, NATO, USOM, Europol SIRIUS, ENISA, CISA, Berkeley Protokolü ve KVKK/TCK/5846 FSEK kaynaklarından derlenmiş özgün Türkçe ders modülleri ve pekiştirme soruları yer alır.
-
----
-
-## 2. Platform Özellikleri
-
-| Modül | İçerik ve Yetenekler |
-| :--- | :--- |
-| **8 İnteraktif Vaka** | Geolocation (IMINT), SOCMINT sahte profil, EXIF & Chronolocation, Google Dorking, Oltalama/Header, ADS-B Havacılık Radarı, GitHub Commit Sızıntısı, Hex/ROT13 Adli Analiz |
-| **Eğitim Kütüphanesi (5 Modül)** | Savunma Doktrinleri, Kolluk & USOM/7545, CTI & ENISA/CISA Standartları, Dijital Doğrulama & Berkeley Protokolü, KVKK/TCK/FSEK Hukuk Sınırları + modül sonu pekiştirme |
-| **Tatbikat & Canlı Araçlar** | Oltalama Hız Testi, Google Dork Sprint, CyberDecoder (Base64/Hex/ROT13/Unix Zaman), Canlı Google DoH DNS & GitHub Profil Keşfi |
-| **Gerçek Zamanlı EXIF Lab** | Tarayıcıda fotoğraf meta verisi (`exifr`), `SHA-256` hash, OpenStreetMap haritası, tarihi hava durumu kontrolü ve veritabanı CRUD (kaydet/düzenle/sil) |
-| **Oyunlaştırma & AI Mentor** | XP, seviye, 6 rütbe basamağı, rozet koleksiyonu, Liderlik Tablosu, `.md` vaka raporu indirme ve Sokrates AI Mentor |
+### Temel Özellikler
+- **8 İnteraktif OSINT Vakası:** Geolocation (IMINT), SOCMINT sahte profil tespiti, EXIF & Chronolocation, simüle Google Dorking motoru, Oltalama/Header + Base64 analizi, ADS-B havacılık radarı, GitHub commit sızıntısı ve Hex/ROT13 dijital adli analiz.
+- **Eğitim Kütüphanesi (5 Modül):** ODNI/CIA, NATO, USOM/7545, Europol SIRIUS, ENISA, CISA, Berkeley Protokolü ve KVKK/TCK/5846 FSEK kaynaklarından derlenmiş özgün Türkçe özetler ve pekiştirme soruları.
+- **Tatbikat & Canlı Araçlar Merkezi (`/arcade`):** Oltalama Hız Testi, Google Dork Sprint, CyberDecoder (Base64/Hex/ROT13/Unix Epoch) ve canlı Google DNS-over-HTTPS / GitHub Public API keşif araçları.
+- **Gerçek Zamanlı EXIF Laboratuvarı (`/exif-lab`):** Fotoğrafı sunucuya yüklemeden tarayıcı içinde `exifr` + `SHA-256` analizi, OpenStreetMap harita işaretleme, Open-Meteo arşiv hava durumu kontrolü ve Supabase veritabanında tam CRUD (ekle, not güncelle, sil).
+- **Sokrates Usulü AI OSINT Mentor:** Cevabı doğrudan vermek yerine öğrenciyi doğru ipuçlarına yönlendiren 3 katmanlı yapay zekâ sohbet asistanı (Supabase Edge Function → BYOK Gemini API → yerel Sokrates yedeği).
+- **Oyunlaştırma ve Güvenli Puanlama:** XP, seviye, 6 rütbe basamağı, rozetler, canlı Liderlik Tablosu, `.md` vaka raporu dışa aktarma ve F12 hilesini önleyen sunucu taraflı cevap doğrulama (`verify_case_answer` RPC).
 
 ---
 
-## 3. Kullanılan Teknolojiler ve Ücretsiz API'ler (Toplam Bütçe: 0 TL)
+## 2. Teknoloji Yığını
 
-- **Frontend:** React 18, TypeScript, Vite 6, Tailwind CSS v4, React Router (`HashRouter`), `exifr`, `leaflet`, `lucide-react`
-- **Backend / Veritabanı:** Supabase (`Auth`, `PostgreSQL`, `RLS`, `verify_case_answer` RPC, `ai-mentor` Deno Edge Function) + GitHub Pages (`GitHub Actions`)
-
-| API / Servis | Kullanım Amacı | Ücret / Anahtar |
-| :--- | :--- | :---: |
-| **Supabase Free Tier** | Kullanıcı girişi, PostgreSQL veritabanı, sunucu taraflı cevap doğrulama (RPC) ve Edge Function | Ücretsiz |
-| **OpenStreetMap & Nominatim** | Leaflet harita karoları ve GPS koordinatından Türkçe açık adres (ters coğrafi kodlama) | Ücretsiz / Anahtarsız |
-| **Open-Meteo Archive API** | Fotoğraf çekim tarihindeki gerçek sıcaklık ve yağış verisi (*Chronolocation*) | Ücretsiz / Anahtarsız |
-| **Google DNS-over-HTTPS** | Canlı alan adı `A`, `MX`, `TXT` (SPF) kayıt sorgulama | Ücretsiz / Anahtarsız |
-| **GitHub Public REST API** | Canlı açık profil, repo sayısı ve hesap yaşı inceleme (SOCMINT) | Ücretsiz / Anahtarsız |
-| **Google Gemini API (`gemini-2.0-flash`)** | AI OSINT Mentor için Sokrates usulü rehberlik yanıtları (Edge Function veya BYOK) | Ücretsiz Katman |
-
----
-
-## 4. Mimari Güvenlik, YZ Metodolojisi ve Bilinen Kısıtlar
-
-- **Güvenlik Tasarımı:**
-  - Vaka cevapları istemci koduna gömülmez; Supabase'de `case_secrets` tablosuna istemci `SELECT` erişimi RLS ile kapalıdır ve kontrol `verify_case_answer` `SECURITY DEFINER` RPC fonksiyonuyla sunucuda yapılır.
-  - Gemini API anahtarı `supabase/functions/ai-mentor/index.ts` içinde sunucu ortam değişkeninde (`GEMINI_API_KEY`) gizlenir.
-- **YZ Geliştirme & Doğrulama Süreci:**
-  - İlk fikir olan sunucuda ağır CLI OSINT araçları çalıştırmak yerine GitHub Pages uyumlu, güvenli ve yasal risk taşımayan hibrit SPA + BaaS mimarisi seçildi.
-  - Kodlama sonrası `tsc -b` tip kontrolü, `vite build` paketlemesi ve canlı tarayıcı otomasyon testi ile tüm ekranlar, harita karoları, canlı API yanıtları ve arayüz hizalamaları doğrulandı.
-- **Hukuki Uygunluk & Teknik Kısıtlar:**
-  - Eğitim içerikleri **5846 sayılı FSEK m. 35** uyarınca tam PDF barındırma yerine özgün Türkçe ders özeti ve resmi kaynak atfı biçiminde hazırlanmıştır; senaryolar **KVKK ve TCK m. 132–136** sınırlarına uygun olarak tamamen sentetiktir.
-  - Sosyal medya platformlarından indirilen görsellerde EXIF/GPS verisi otomatik silindiği için her fotoğraftan koordinat çıkarılamaz; sistem bunu kullanıcıya adli bütünlük uyarısı olarak raporlar.
+- **Ön Yüz (Frontend):** React 18, TypeScript 5.6, Vite 6, Tailwind CSS v4 (`@tailwindcss/vite`), React Router v6 (`HashRouter`), Lucide React.
+- **Tarayıcı İçi OSINT & Harita:** `exifr` (EXIF/XMP/GPS çıkarımı), Web Crypto API (`SHA-256`), `leaflet` (OpenStreetMap harita).
+- **Arka Yüz / Veritabanı (BaaS):** Supabase (`PostgreSQL`, `Supabase Auth`, `Row Level Security`, `SECURITY DEFINER RPC`, `Deno Edge Functions`).
+- **CI/CD & Hosting:** GitHub Actions (`.github/workflows/deploy.yml`) + GitHub Pages (Frontend), Supabase Cloud (Backend/DB).
+- **Harici Ücretsiz API'ler (Toplam Maliyet: 0 TL):**
+  - **OpenStreetMap Tiles & Nominatim API:** Harita karoları ve GPS koordinatından Türkçe açık adres (anahtarsız).
+  - **Open-Meteo Archive API:** Fotoğraf çekim tarihindeki geçmiş sıcaklık ve yağış doğrulaması / *Chronolocation* (anahtarsız).
+  - **Google DNS-over-HTTPS (`dns.google`):** Canlı alan adı `A`, `MX` ve `TXT (SPF)` kayıt sorgulama (anahtarsız).
+  - **GitHub Public REST API (`api.github.com`):** Canlı kullanıcı profili, repo sayısı ve hesap yaşı keşfi (anahtarsız).
+  - **Google Gemini API (`gemini-2.0-flash`, Free Tier):** AI OSINT Mentor yanıtları (Supabase Edge Function veya opsiyonel BYOK).
 
 ---
 
-## 5. Kurulum ve Yayınlama
+## 3. Gereksinimler
+
+Projeyi yerel bilgisayarınızda çalıştırmak için:
+- **Node.js:** v20.x veya v22.x (geliştirme ve üretim derlemesi Node.js 22+ ile test edilmiştir)
+- **npm:** v10+ (Node.js ile birlikte gelir)
+- **Modern Web Tarayıcısı:** Chrome, Firefox, Edge veya Safari
+- *(Canlı veritabanı modu için)* Ücretsiz bir **Supabase** hesabı ve projesi
+- *(Opsiyonel Edge Function dağıtımı için)* **Supabase CLI**
+
+---
+
+## 4. Kurulum Adımları
 
 ```bash
-# Yerel çalıştırma
-npm install
-npm run dev
+# 1. Proje dizinine geçin
+cd osint-academy-teslim
 
-# Üretim derlemesi
+# 2. Bağımlılıkları yükleyin
+npm install
+```
+
+---
+
+## 5. Ortam Değişkenleri (`.env.example`)
+
+Proje kök dizinindeki `.env.example` dosyasını `.env` olarak kopyalayıp değerleri doldurun:
+
+```bash
+cp .env.example .env
+```
+
+| Değişken | Ne İşe Yarar? | Nereden Alınır? |
+| :--- | :--- | :--- |
+| `VITE_SUPABASE_URL` | Supabase projenizin REST/Auth uç noktası (`https://<ref>.supabase.co`) | Supabase Dashboard → **Project Settings > API / Data API** |
+| `VITE_SUPABASE_ANON_KEY` | İstemci tarafında RLS politikalarıyla güvenle kullanılan `publishable` / `anon` genel anahtarı | Supabase Dashboard → **Project Settings > API Keys** *(Asla `service_role` / `secret` anahtarını kullanmayın)* |
+
+- *(Opsiyonel — Sunucu tarafı Edge Function için)* `GEMINI_API_KEY`: Google AI Studio'dan alınan ücretsiz Gemini API anahtarı. İstemci `.env` dosyasına **yazılmaz**; yalnızca `supabase secrets set GEMINI_API_KEY=...` ile Supabase sunucusunda saklanır.
+- **Not:** `.env` dosyası tanımlanmazsa uygulama yerel geliştirme/inceleme kolaylığı için otomatik olarak tarayıcı depolaması (`localStorage`) ile yerel oturum modunda da çalışır.
+
+---
+
+## 6. Veritabanı Kurulumu (Supabase PostgreSQL)
+
+1. [supabase.com](https://supabase.com/) üzerinde ücretsiz bir proje oluşturun.
+2. **SQL Editor → New query** ekranında `supabase/schema.sql` dosyasının tüm içeriğini yapıştırıp **Run** butonuna basın. Bu betik şunları tek seferde kurar:
+   - **Tablolar:** `profiles`, `case_secrets`, `case_submissions`, `exif_lab_logs`
+   - **Yetkiler (`GRANT`):** `anon` ve `authenticated` rolleri için gerekli tablo ve fonksiyon izinleri
+   - **RLS Politikaları:** Kullanıcı bazlı veri izolasyonu (`case_secrets` tablosuna istemci `SELECT` erişimi kapalıdır)
+   - **Tetikleyici & RPC:** `handle_new_user()` otomatik profil oluşturma tetikleyicisi ve `verify_case_answer()` sunucu taraflı cevap/XP doğrulama fonksiyonu
+   - **Örnek Veri (Seed):** 8 vaka, 3 tatbikat ve 5 eğitim modülünün cevap/ödül kayıtları `case_secrets` tablosuna otomatik yüklenir.
+3. **Authentication Ayarları:**
+   - **Authentication → Sign In / Providers → Email:** `Enable email provider` açık, `Confirm email` kapalı (anında kayıt/giriş için).
+   - **Authentication → Sign In / Providers:** `Allow anonymous sign-ins` açık (Misafir Analist girişinin de gerçek veritabanı kaydı oluşturması için).
+   - **Authentication → URL Configuration:** `Site URL` alanına canlı veya yerel URL'nizi girin.
+4. *(Opsiyonel)* AI Mentor Edge Function kurulumu:
+   ```bash
+   supabase functions deploy ai-mentor
+   supabase secrets set GEMINI_API_KEY=your_gemini_api_key
+   ```
+
+---
+
+## 7. Çalıştırma (Geliştirme Modu)
+
+```bash
+npm run dev
+```
+
+Uygulama varsayılan olarak şu adreste açılır:
+- **Yerel Adres:** `http://localhost:5173/`
+
+---
+
+## 8. Build / Üretim Derlemesi
+
+TypeScript tip kontrolü (`tsc -b`) ve Vite üretim paketini (`dist/`) almak için:
+
+```bash
 npm run build
 ```
 
-1. **Supabase Bağlantısı:** [supabase/schema.sql](supabase/schema.sql) dosyasını Supabase **SQL Editor**'de çalıştırın; `.env.example` şablonunu `.env` olarak kopyalayıp `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` değerlerini girin.
-2. **AI Mentor Edge Function (Opsiyonel):** `supabase functions deploy ai-mentor` ve `supabase secrets set GEMINI_API_KEY=...`
-3. **GitHub Pages:** Repoda **Settings > Pages > Source: GitHub Actions** seçin; canlı Supabase anahtarlarını **Settings > Secrets and variables > Actions** altına ekleyin.
+Üretim derlemesini yerelde önizlemek için:
+
+```bash
+npm run preview
+```
+
+---
+
+## 9. Deploy (Yayınlama)
+
+Proje **GitHub Actions + GitHub Pages** ile otomatik yayınlanacak şekilde yapılandırılmıştır (`.github/workflows/deploy.yml`, `vite.config.ts` içinde `base: './'` ve `HashRouter`):
+
+1. Kaynak kodları GitHub'da **Public** bir deponun `main` dalına yükleyin.
+2. Depoda **Settings → Secrets and variables → Actions** altına `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` gizli değişkenlerini ekleyin.
+3. **Settings → Pages → Build and deployment → Source** seçeneğini **`GitHub Actions`** yapın.
+4. `main` dalına her push işleminde veya **Actions** sekmesinden manuel tetiklendiğinde uygulama otomatik derlenip `https://<kullaniciadi>.github.io/<repo-adi>/` adresinde yayınlanır.
+
+---
+
+## 10. Test ve Doğrulama
+
+- **Derleme ve Statik Tip Testi:** `npm run build` (`tsc -b && vite build`) ile tüm TypeScript türleri ve paketleme doğrulanır.
+- **Canlı API ve Veritabanı Doğrulaması:**
+  - Yeni kullanıcı kaydı → `handle_new_user` tetikleyicisi ile `profiles` kaydı oluşumu
+  - Vaka #01 (`Kadıköy`) gönderimi → `verify_case_answer` RPC → `+100 XP` ve `Sokak Gözlemcisi` rozeti
+  - Sayfa yenileme (`reload`) sonrası XP, rozet ve vaka durumunun Supabase PostgreSQL'den kalıcı okunması
+  - Canlı Open-Meteo, Nominatim, Google DoH ve GitHub Public API yanıtları
+- YZ destekli geliştirme metodolojisi, sistem prompt'ları ve çözülen teknik hataların ayrıntıları için `AGENTS.md` ve `docs/AI_PROMPTS_VE_METODOLOJI.md` dosyalarına bakabilirsiniz.
+
+---
+
+## 11. Bilinen Sorunlar ve Kısıtlar
+
+1. **Sosyal Medya EXIF Temizliği:** WhatsApp, Instagram veya X gibi platformlardan indirilen görsellerde meta veriler platform tarafından otomatik silindiği için EXIF Laboratuvarı bu görsellerden GPS çıkaramaz; sistem bunu kullanıcıya adli bütünlük uyarısı olarak bildirir.
+2. **Ücretsiz API Hız Limitleri:** GitHub Public API (saatte 60 kimliksiz istek) ve Nominatim (saniyede 1 istek) ücretsiz kullanım limitlerine tabidir.
+3. **Statik Hosting Kısıtı:** GitHub Pages sunucu taraflı Python/CLI OSINT araçları çalıştırmadığı için ağır CLI araçları yerine tarayıcı içi analiz (`exifr`, `Web Crypto`), pasif açık API'ler ve Supabase RPC/Edge Functions mimarisi tercih edilmiştir.
+4. **Telif ve Hukuk Sınırı:** Eğitim Kütüphanesi'ndeki kurum raporları 5846 sayılı FSEK m. 35 uyarınca tam PDF yerine özgün Türkçe özet ve resmi kaynak bağlantısı olarak sunulmaktadır; tüm vaka senaryoları KVKK ve TCK m. 132–136'ya uygun biçimde sentetiktir.
+
+---
+
+## 12. Ekip ve İş Bölümü
+
+Bu proje **bireysel** olarak geliştirilmiştir.
+
+| Ad Soyad | Bölüm | Üstlenilen Görevler |
+| :--- | :--- | :--- |
+| **Hanefi Emre Sağır** | Arka Yüz Yazılım Geliştirme | Proje fikri ve gereksinim analizi, YZ yönlendirme ve mimari kararlar, ön yüz geliştirme (React/TypeScript/Tailwind), 8 interaktif OSINT vakası ve 5 müfredat modülü içeriği, Supabase PostgreSQL / RLS / `verify_case_answer` RPC / Edge Function kurulumu, GitHub Pages CI/CD yayını ve uçtan uca doğrulama |

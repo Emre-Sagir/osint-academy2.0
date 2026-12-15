@@ -58,6 +58,14 @@ export function LoginPage() {
               <span>Sokrates usulü AI Mentor &amp; gerçek fotoğraf EXIF laboratuvarı</span>
             </div>
           </div>
+
+          <div className="pt-4 border-t border-slate-800/80 text-xs text-slate-400 space-y-1">
+            <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-mono">
+              Proje Künyesi (Bireysel Proje)
+            </p>
+            <p className="text-slate-200 font-semibold">Hanefi Emre Sağır</p>
+            <p>Arka Yüz Yazılım Geliştirme</p>
+          </div>
         </div>
 
         {/* Sağ Giriş / Kayıt Kartı */}

@@ -53,6 +53,13 @@ create table if not exists public.exif_lab_logs (
   created_at timestamptz not null default now()
 );
 
+-- Şema ve tablo erişim yetkileri (Yeni Supabase projelerinde Data API otomatik yetki vermediğinde zorunludur)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant update on public.profiles to authenticated;
+grant select, insert, update on public.case_submissions to authenticated;
+grant select, insert, update, delete on public.exif_lab_logs to authenticated;
+
 -- RLS (Row Level Security) Aktifleştirme
 alter table public.profiles enable row level security;
 alter table public.case_secrets enable row level security;
@@ -60,34 +67,43 @@ alter table public.case_submissions enable row level security;
 alter table public.exif_lab_logs enable row level security;
 
 -- Profiller: Herkes liderlik tablosu için okuyabilir, kullanıcı sadece kendi profilini günceller
+drop policy if exists "Profiller herkesçe okunabilir" on public.profiles;
 create policy "Profiller herkesçe okunabilir"
   on public.profiles for select using (true);
 
+drop policy if exists "Kullanıcı kendi profilini güncelleyebilir" on public.profiles;
 create policy "Kullanıcı kendi profilini güncelleyebilir"
   on public.profiles for update using (auth.uid() = id);
 
 -- case_secrets için bilerek hiçbir SELECT politikası tanımlamıyoruz (F12 hilesini önler).
 
 -- Vaka gönderimleri: Kullanıcı sadece kendi gönderimlerini görür ve ekler
+drop policy if exists "Kullanıcı kendi gönderimlerini okuyabilir" on public.case_submissions;
 create policy "Kullanıcı kendi gönderimlerini okuyabilir"
   on public.case_submissions for select using (auth.uid() = user_id);
 
+drop policy if exists "Kullanıcı kendi gönderimini ekleyebilir" on public.case_submissions;
 create policy "Kullanıcı kendi gönderimini ekleyebilir"
   on public.case_submissions for insert with check (auth.uid() = user_id);
 
+drop policy if exists "Kullanıcı kendi vaka notunu güncelleyebilir" on public.case_submissions;
 create policy "Kullanıcı kendi vaka notunu güncelleyebilir"
   on public.case_submissions for update using (auth.uid() = user_id);
 
 -- EXIF Laboratuvarı kayıtları: Tam CRUD (sadece kendi kayıtları)
+drop policy if exists "Kullanıcı kendi EXIF kayıtlarını okuyabilir" on public.exif_lab_logs;
 create policy "Kullanıcı kendi EXIF kayıtlarını okuyabilir"
   on public.exif_lab_logs for select using (auth.uid() = user_id);
 
+drop policy if exists "Kullanıcı EXIF kaydı ekleyebilir" on public.exif_lab_logs;
 create policy "Kullanıcı EXIF kaydı ekleyebilir"
   on public.exif_lab_logs for insert with check (auth.uid() = user_id);
 
+drop policy if exists "Kullanıcı kendi EXIF kaydını güncelleyebilir" on public.exif_lab_logs;
 create policy "Kullanıcı kendi EXIF kaydını güncelleyebilir"
   on public.exif_lab_logs for update using (auth.uid() = user_id);
 
+drop policy if exists "Kullanıcı kendi EXIF kaydını silebilir" on public.exif_lab_logs;
 create policy "Kullanıcı kendi EXIF kaydını silebilir"
   on public.exif_lab_logs for delete using (auth.uid() = user_id);
 
@@ -128,6 +144,7 @@ language sql
 immutable
 as $$
   select case
+    when p_xp >= 1200 then 'Efsanevi İstihbarat Direktörü'
     when p_xp >= 900 then 'Baş İstihbarat Analisti'
     when p_xp >= 600 then 'Kıdemli OSINT Uzmanı'
     when p_xp >= 350 then 'Saha Araştırmacısı'
@@ -187,6 +204,10 @@ begin
   insert into public.case_submissions (user_id, case_id, submitted_answer, is_correct, hints_used, xp_earned)
   values (v_user_id, p_case_id, p_answer, v_is_correct, coalesce(p_hints_used, 0), v_xp_earned);
 
+  insert into public.profiles (id, username, full_name)
+  values (v_user_id, 'analist_' || substr(v_user_id::text, 1, 6), 'Analist')
+  on conflict (id) do nothing;
+
   select * into v_profile from public.profiles where id = v_user_id;
   v_new_xp := coalesce(v_profile.xp, 0) + v_xp_earned;
   v_new_level := floor(v_new_xp / 150) + 1;
@@ -217,6 +238,8 @@ begin
   );
 end;
 $$;
+
+grant execute on function public.verify_case_answer(text, text, integer) to authenticated;
 
 -- Örnek Vaka Cevaplarının Yüklenmesi (Seed)
 insert into public.case_secrets (case_id, xp_reward, accepted_answers, badge_reward, explanation)

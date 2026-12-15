@@ -141,6 +141,16 @@ export function Layout() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
         <Outlet />
       </main>
+
+      <footer className="border-t border-slate-800/70 bg-slate-950/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>OSINT Akademi · Açık Kaynak İstihbarat Eğitim Platformu</span>
+          <span>
+            Geliştirici: <strong className="text-slate-200">Hanefi Emre Sağır</strong> · Arka Yüz
+            Yazılım Geliştirme
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
