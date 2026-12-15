@@ -39,6 +39,7 @@ export function ExifLabPage() {
   const [weatherSummary, setWeatherSummary] = useState<string | null>(null);
   const [analystNotes, setAnalystNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [labError, setLabError] = useState<string | null>(null);
 
   const [savedLogs, setSavedLogs] = useState<ExifLabRecord[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export function ExifLabPage() {
     if (!file) return;
 
     setAnalyzing(true);
+    setLabError(null);
     setFileName(file.name);
     setLocationName(null);
     setWeatherSummary(null);
@@ -67,7 +69,12 @@ export function ExifLabPage() {
       setFileHash(hash);
       setExifResult(parsed);
 
-      if (parsed.latitude !== null && parsed.longitude !== null) {
+      if (
+        parsed.latitude !== null &&
+        parsed.longitude !== null &&
+        Number.isFinite(parsed.latitude) &&
+        Number.isFinite(parsed.longitude)
+      ) {
         const addr = await reverseGeocode(parsed.latitude, parsed.longitude);
         setLocationName(addr);
 
@@ -80,8 +87,11 @@ export function ExifLabPage() {
           setWeatherSummary(weather);
         }
       }
+    } catch (err) {
+      setLabError(`Görsel incelenirken bir hata oluştu: ${(err as Error).message}`);
     } finally {
       setAnalyzing(false);
+      e.target.value = '';
     }
   };
 
@@ -154,6 +164,11 @@ export function ExifLabPage() {
       </label>
 
       {/* Analiz Sonucu */}
+      {labError && (
+        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+          {labError}
+        </div>
+      )}
       {exifResult && (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-4">

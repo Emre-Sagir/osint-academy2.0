@@ -31,17 +31,44 @@ export async function extractExifFromFile(file: File): Promise<ExtractedExifResu
     parsed = {};
   }
 
-  const lat = typeof parsed.latitude === 'number' ? parsed.latitude : null;
-  const lon = typeof parsed.longitude === 'number' ? parsed.longitude : null;
+  const rawLat = parsed.latitude;
+  const rawLon = parsed.longitude;
+  const lat =
+    typeof rawLat === 'number' && Number.isFinite(rawLat) && Math.abs(rawLat) <= 90
+      ? rawLat
+      : null;
+  const lon =
+    typeof rawLon === 'number' && Number.isFinite(rawLon) && Math.abs(rawLon) <= 180
+      ? rawLon
+      : null;
+
   const rawDate = parsed.DateTimeOriginal ?? parsed.CreateDate ?? parsed.ModifyDate ?? null;
-  const dateTime = rawDate instanceof Date ? rawDate.toISOString() : rawDate ? String(rawDate) : null;
+  let dateTime: string | null = null;
+  if (rawDate instanceof Date) {
+    dateTime = Number.isNaN(rawDate.getTime()) ? null : rawDate.toISOString();
+  } else if (rawDate !== null && rawDate !== undefined) {
+    dateTime = String(rawDate);
+  }
+
   const make = parsed.Make ? String(parsed.Make) : null;
   const model = parsed.Model ? String(parsed.Model) : null;
   const software = parsed.Software ? String(parsed.Software) : null;
 
+  // Veritabanı jsonb uyumu için binary/NaN/BigInt değerleri temizle
+  const safeRaw: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(parsed)) {
+    if (v instanceof Date) {
+      safeRaw[k] = Number.isNaN(v.getTime()) ? null : v.toISOString();
+    } else if (typeof v === 'number') {
+      if (Number.isFinite(v)) safeRaw[k] = v;
+    } else if (typeof v === 'string' || typeof v === 'boolean') {
+      safeRaw[k] = v;
+    }
+  }
+
   const findings: ExtractedExifResult['findings'] = [];
 
-  if (Object.keys(parsed).length === 0) {
+  if (Object.keys(safeRaw).length === 0) {
     findings.push({
       level: 'warning',
       message: 'EXIF meta verisi bulunamadı. Görsel WhatsApp/sosyal medya üzerinden indirilmiş veya bilinçli olarak temizlenmiş olabilir.',
@@ -49,7 +76,7 @@ export async function extractExifFromFile(file: File): Promise<ExtractedExifResu
   } else {
     findings.push({
       level: 'info',
-      message: `${Object.keys(parsed).length} adet EXIF/XMP alanı okundu.`,
+      message: `${Object.keys(safeRaw).length} adet EXIF/XMP alanı okundu.`,
     });
   }
 
@@ -65,14 +92,14 @@ export async function extractExifFromFile(file: File): Promise<ExtractedExifResu
       level: 'info',
       message: `GPS koordinatı tespit edildi: ${lat.toFixed(5)}, ${lon.toFixed(5)}`,
     });
-  } else if (Object.keys(parsed).length > 0) {
+  } else if (Object.keys(safeRaw).length > 0) {
     findings.push({
       level: 'warning',
-      message: 'Kamera meta verisi mevcut ancak GPS konumu bulunmuyor.',
+      message: 'Kamera meta verisi mevcut ancak geçerli bir GPS koordinatı bulunmuyor.',
     });
   }
 
-  return { raw: parsed, latitude: lat, longitude: lon, dateTime, make, model, software, findings };
+  return { raw: safeRaw, latitude: lat, longitude: lon, dateTime, make, model, software, findings };
 }
 
 export async function reverseGeocode(lat: number, lon: number): Promise<string> {
